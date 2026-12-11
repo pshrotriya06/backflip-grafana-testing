@@ -641,3 +641,24 @@ func BenchmarkStripBOMFromStruct(b *testing.B) {
 		}
 	})
 }
+
+func TestByteCountSI(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    int64
+		expected string
+	}{
+		{"zero", 0, "0 B"},
+		{"below one kilobyte", 999, "999 B"},
+		{"one kilobyte", 1000, "1.0 kB"},
+		{"megabytes", 1500000, "1.5 MB"},
+		{"negative below one kilobyte", -500, "-500 B"},
+		{"negative kilobytes", -1500, "-1.5 kB"},
+		{"negative megabytes", -2500000, "-2.5 MB"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, ByteCountSI(tc.input))
+		})
+	}
+}
