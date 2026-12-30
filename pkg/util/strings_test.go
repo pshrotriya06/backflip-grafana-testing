@@ -641,3 +641,9 @@ func BenchmarkStripBOMFromStruct(b *testing.B) {
 		}
 	})
 }
+
+func TestReleaseOnlyByteCountCases(t *testing.T) {
+	// Added on a release branch only: it appends at the same place the fix appends its own test.
+	assert.Equal(t, "1.0 kB", ByteCountSI(1000))
+	assert.Equal(t, "1.0 MB", ByteCountSI(1000000))
+}
