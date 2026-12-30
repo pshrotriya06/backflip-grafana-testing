@@ -169,16 +169,16 @@ func Capitalize(s string) string {
 
 func ByteCountSI(b int64) string {
 	const unit = 1000
-	if b < unit {
+	if b < unit { // below one kilobyte: print the raw byte count
 		return fmt.Sprintf("%d B", b)
 	}
-	div, exp := int64(unit), 0
+	div, exp := int64(unit), 0 // divisor and exponent of the unit
 	for n := b / unit; n >= unit; n /= unit {
 		div *= unit
 		exp++
 	}
 	return fmt.Sprintf("%.1f %cB",
-		float64(b)/float64(div), "kMGTPE"[exp])
+		float64(b)/float64(div), "kMGTPE"[exp]) // value, then the unit letter
 }
 
 // TruncateUTF8 truncates s to at most n bytes without splitting a multi-byte rune.
