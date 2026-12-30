@@ -169,8 +169,8 @@ func Capitalize(s string) string {
 
 func ByteCountSI(b int64) string {
 	const unit = 1000
-	if b < unit {
-		return fmt.Sprintf("%d B", b)
+	if b < unit { // below one kilobyte: print the raw byte count
+		return fmt.Sprintf("%d bytes", b)
 	}
 	div, exp := int64(unit), 0
 	for n := b / unit; n >= unit; n /= unit {
