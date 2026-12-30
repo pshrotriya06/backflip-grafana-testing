@@ -169,16 +169,22 @@ func Capitalize(s string) string {
 
 func ByteCountSI(b int64) string {
 	const unit = 1000
-	if b < unit { // below one kilobyte: print the raw byte count
-		return fmt.Sprintf("%d bytes", b)
+	sign := ""
+	abs := uint64(b)
+	if b < 0 {
+		sign = "-"
+		abs = -abs
 	}
-	div, exp := int64(unit), 0
-	for n := b / unit; n >= unit; n /= unit {
+	if abs < unit {
+		return fmt.Sprintf("%s%d B", sign, abs)
+	}
+	div, exp := uint64(unit), 0
+	for n := abs / unit; n >= unit; n /= unit {
 		div *= unit
 		exp++
 	}
-	return fmt.Sprintf("%.1f %cB",
-		float64(b)/float64(div), "kMGTPE"[exp])
+	return fmt.Sprintf("%s%.1f %cB",
+		sign, float64(abs)/float64(div), "kMGTPE"[exp])
 }
 
 // TruncateUTF8 truncates s to at most n bytes without splitting a multi-byte rune.
@@ -299,17 +305,4 @@ func stripBOMReflect(v reflect.Value) {
 			// For maps, we need to handle the key-value pair
 			if val.Kind() == reflect.String && val.CanInterface() {
 				// Map string values must be replaced (not addressable)
-				cleanedVal := reflect.ValueOf(StripBOM(val.String()))
-				v.SetMapIndex(iter.Key(), cleanedVal)
-			} else {
-				// For nested structures (structs, slices in map values),
-				// recurse to update their string fields in place
-				stripBOMReflect(val)
-			}
-		}
-
-	default:
-		// Other types (Int, Float, Bool, etc.) don't contain strings, so no action needed
-		return
-	}
-}
+				cleanedVal := reflect.ValueOf(
